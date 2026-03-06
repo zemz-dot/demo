@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYS_UPDATE: Wardrobe-App Full Audit by z3mz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --bg-base: #020202;
+            --bg-panel: #0a0a0a;
+            --matrix-glow: #00FF41;
+            --matrix-dim: #008F11;
+            --matrix-dark: #003B00;
+            --alert-red: #FF003C;
+            --text-main: #00e63a;
+        }
+
+        @page {
+            size: A4;
+            margin: 0;
+            background: var(--bg-base);
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: var(--bg-base);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact;
+            line-height: 1.6;
+            text-shadow: 0 0 2px rgba(0, 255, 65, 0.3);
+        }
+
+        .container {
+            padding: 2cm;
+            max-width: 900px;
+            margin: 0 auto;
+            box-sizing: border-box;
+            background: var(--bg-base);
+            min-height: 297mm;
+            border-left: 1px solid var(--matrix-dark);
+            border-right: 1px solid var(--matrix-dark);
+        }
+
+        /* --- Terminal Header --- */
+        .header {
+            border-bottom: 2px dashed var(--matrix-dim);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 400;
+            margin: 0 0 10px 0;
+            color: var(--matrix-glow);
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+            text-transform: uppercase;
+        }
+
+        .header h1::before {
+            content: "> ";
+            color: var(--matrix-dim);
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--matrix-dim);
+            text-transform: uppercase;
+        }
+
+        /* --- Intro Text --- */
+        .intro-box {
+            font-size: 14px;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--bg-panel);
+            border: 1px solid var(--matrix-dark);
+            border-left: 4px solid var(--matrix-glow);
+        }
+
+        .intro-box p {
+            margin: 0 0 15px 0;
+        }
+
+        .intro-box p:last-child {
+            margin: 0;
+        }
+
+        .intro-box strong {
+            color: var(--matrix-glow);
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.4);
+        }
+
+        /* --- Section Styling --- */
+        h2 {
+            font-size: 20px;
+            font-weight: 400;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            color: var(--matrix-glow);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--matrix-dark);
+            padding-bottom: 5px;
+        }
+
+        h2::before {
+            content: "[ ";
+            color: var(--matrix-dim);
+        }
+        h2::after {
+            content: " ]";
+            color: var(--matrix-dim);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--matrix-dark);
+            padding: 20px;
+            position: relative;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid var(--matrix-glow);
+            border-left: 2px solid var(--matrix-glow);
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid var(--matrix-glow);
+            border-right: 2px solid var(--matrix-glow);
+        }
+
+        .card h3 {
+            font-size: 14px;
+            font-weight: 400;
+            margin: 0 0 12px 0;
+            color: var(--matrix-glow);
+            text-transform: uppercase;
+            border-bottom: 1px dashed var(--matrix-dark);
+            padding-bottom: 8px;
+        }
+
+        .card ul {
+            margin: 0;
+            padding-left: 15px;
+            font-size: 13px;
+            color: var(--text-main);
+            list-style-type: square;
+        }
+
+        .card ul li {
+            margin-bottom: 8px;
+        }
+
+        /* --- Action Box (Terminal Prompt) --- */
+        .action-box {
+            margin-top: 50px;
+            background: var(--bg-panel);
+            border: 1px solid var(--matrix-dim);
+            padding: 25px;
+        }
+
+        .action-box h3 {
+            color: var(--matrix-glow);
+            margin: 0 0 15px 0;
+            font-size: 18px;
+            text-transform: uppercase;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+        }
+
+        .action-box h3::before {
+            content: "root@z.0day:~# ";
+            color: var(--matrix-dim);
+        }
+
+        .action-box p {
+            font-size: 14px;
+            margin: 0 0 15px 0;
+            color: var(--text-main);
+        }
+
+        .action-box strong {
+            color: var(--matrix-glow);
+        }
+
+        /* --- Citations (Muted for presentation) --- */
+        .cite {
+            opacity: 0.3;
+            font-size: 9px;
+            vertical-align: super;
+            color: var(--matrix-dim);
+        }
+
+        /* --- Global Footer --- */
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 10px;
+            color: var(--matrix-dim);
+            text-transform: uppercase;
+            border-top: 1px dashed var(--matrix-dark);
+            padding-top: 20px;
+        }
+
+        .print-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-base);
+            color: var(--matrix-glow);
+            border: 1px solid var(--matrix-glow);
+            padding: 10px 20px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+            transition: all 0.2s;
+        }
+
+        .print-btn:hover {
+            background: var(--matrix-glow);
+            color: var(--bg-base);
+        }
+
+        .print-btn::before {
+            content: "./";
+        }
+
+        @media print {
+            .print-btn {
+                display: none;
+            }
+            .container {
+                border: none;
+                padding: 0;
+            }
+            body {
+                background: #000 !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="print-btn" onclick="window.print()">export_full_specs_pdf.sh</button>
+
+    <div class="container">
+        <header class="header">
+            <h1>SYS_UPDATE: Full_Feature_Audit</h1>
+            <div class="meta-info">
+                <span>TARGET: Foued</span>
+                <span>EXEC_DATE: Q1_2026</span>
+                <span>ENGINEER: z3mz</span>
+            </div>
+        </header>
+
+        <div class="intro-box">
+            <p>Hey Foued,</p>
+            <p>Following up on my last message. As I mentioned, my development stack has leveled up significantly since we first discussed this idea, and I wanted to drop the actual technical proof on your desk.</p>
+            <p>I didn't just build a visual mockup; I coded the complete core logic—every database model, every AI integration, and every security protocol. This document outlines the exhaustive list of features that are currently built, online, and fully functioning inside the Web MVP before we wrap it into the iOS and Android native apps.</p>
+        </div>
+
+        <section>
+            <h2>01_Identity_&_Security</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Account Engine</h3>
+                    <ul>
+                        <li>Users can create secure accounts via Email, or use 1-click authentication via Google and Apple ID.</li>
+                        <li>Automated "Forgot Password" hashing, session persistence, and GDPR-compliant Privacy Policy/Terms of Service flows are live.</li>
+                        <li>If a user doesn't upload a profile picture, the system auto-generates a high-fidelity avatar based on their email.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Biometric Trust Protocol</h3>
+                    <ul>
+                        <li><strong>4-Tier ID Verification:</strong> To eliminate theft, users must undergo an OCR document scan (Passport/ID) and a 3D facial biometric scan before renting high-value items or withdrawing cash.</li>
+                        <li>Once verified, users unlock the ability to conduct high-value transactions, with their biometric data securely hashed and cleared to meet compliance.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>02_Discovery_Matrix</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Shopify-Level Browsing</h3>
+                    <ul>
+                        <li>The archive is mapped into 12 "Occasion Tracks" (e.g., Black Tie, Bridal, Vintage, Sun & Beach) for context-aware shopping.</li>
+                        <li>Hovering over an item smoothly injects a secondary preview image.</li>
+                        <li>Every product card displays a live "Retail vs. Rental" price comparison to psychologically highlight the renter's savings.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Search & Retention</h3>
+                    <ul>
+                        <li>A global "Cmd+K" Omni-Search allows users to instantly filter the entire database by category, designer, or size in milliseconds.</li>
+                        <li>Users can click to save specific pieces to a persistent "Wishlist" for future rotations.</li>
+                        <li>Verified lenders get "Top Lender" badges displayed directly on their items to boost renter confidence.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-break"></div>
+
+        <section style="padding-top: 40px;">
+            <h2>03_Lender_Dashboard</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>AI "Magic" Uploads</h3>
+                    <ul>
+                        <li>I integrated the Google Gemini API. When a lender uploads a photo of an item, the AI automatically analyzes the image, writes the description, and tags the designer and material.</li>
+                        <li>The algorithm assesses the retail value and automatically suggests the optimal rental price for maximum occupancy.</li>
+                        <li>Lenders have total control to pause or hide their inventory with a single click.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Earnings & Data</h3>
+                    <ul>
+                        <li>Lenders access a dedicated dashboard with animated KPI oscillators showing Total Earned and Occupancy %.</li>
+                        <li>Interactive 12-month bar charts visualize revenue trends.</li>
+                        <li><strong>Tax Export:</strong> Lenders can click one button to export a CSV/PDF of their gross earnings and platform fees for their accountant.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>04_Social_&_Operations</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Contextual Communications</h3>
+                    <ul>
+                        <li>An internal real-time chat system allows renters and lenders to discuss fit and delivery. Every chat is securely linked to a unique Booking ID for a transparent audit trail.</li>
+                        <li>A global notification hub alerts users about new bookings, messages, and payouts.</li>
+                        <li>A centralized "Dispute Resolution" tool handles damage reporting and return validation.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Reputation & Scheduling</h3>
+                    <ul>
+                        <li>A bi-directional 5-star rating system where peers review each other, complete with the ability to publicly reply.</li>
+                        <li>Users automatically progress through "Guardian Tiers" (Standard -> Archive Elite -> Archive Legend) based on successful rentals.</li>
+                        <li><strong>Single-SKU Calendar:</strong> Integrated logic completely prevents double-booking, and lenders can manually block dates for personal use.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="page-break"></div>
+
+        <section style="padding-top: 40px;">
+            <h2>05_Financial_&_Deployment_Vectors</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Escrow Pipeline</h3>
+                    <ul>
+                        <li>I am integrating Stripe PaymentIntents to act as a secure escrow. When a rental is booked, the renter's funds are cryptographically locked and held by the platform.</li>
+                        <li>Funds are only released to the lender via automated batch settlements once the rental conditions are successfully met.</li>
+                        <li>The system instantly calculates and deducts the platform's transaction fee before showing the lender their net payout.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>The Mobile Port</h3>
+                    <ul>
+                        <li>Because the web architecture is built on Next.js and fully responsive, the immediate next phase is wrapping the codebase using "Capacitor".</li>
+                        <li>This allows us to deploy the exact same logic as native iOS and Android apps to the app stores without rewriting the whole project from scratch.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="action-box">
+            <h3>AWAITING_SYNC</h3>
+            <p>Review the specs above. We have one core business logic variable to confirm before we finalize the Stripe math: <strong>What exact percentage (%) should we set for the platform's transaction fee?</strong></p>
+            <p style="margin-bottom: 0;">Whenever you have time to jump on that screen-share, just let me know. The engine is ready to demo.</p>
+        </div>
+
+        <footer class="footer">
+            // END OF FILE // ENCRYPTED: Z.0DAY_PROTOCOL_2026 //
+        </footer>
+    </div>
+
+</body>
+
+</html>
